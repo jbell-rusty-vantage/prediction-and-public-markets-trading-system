@@ -1,0 +1,236 @@
+{
+  "market": "KXBTC15M-26NOV251515-15",
+  "orders": [
+    {
+      "alias": "Order-1",
+      "trial": "original size acceptance",
+      "planned_expiry_utc": "2026-11-25T20:00:59.000Z",
+      "ticker": "KXBTC15M-26NOV251515-15",
+      "status": "canceled",
+      "initial_count_fp": "0.01",
+      "fill_count_fp": "0.00",
+      "remaining_count_fp": "0.00",
+      "yes_price_dollars": "0.0100",
+      "maker_fees_dollars": "0.000000",
+      "taker_fees_dollars": "0.000000",
+      "maker_fill_cost_dollars": "0.000000",
+      "taker_fill_cost_dollars": "0.000000",
+      "created_time": "2026-11-25T20:00:28.367354Z",
+      "last_update_time": "2026-11-25T20:00:28.421983Z",
+      "fills": []
+    },
+    {
+      "alias": "Order-2",
+      "trial": "immediate execution",
+      "planned_expiry_utc": null,
+      "ticker": "KXBTC15M-26NOV251515-15",
+      "status": "executed",
+      "initial_count_fp": "1.00",
+      "fill_count_fp": "1.00",
+      "remaining_count_fp": "0.00",
+      "yes_price_dollars": "0.9500",
+      "maker_fees_dollars": "0.000000",
+      "taker_fees_dollars": "0.017000",
+      "maker_fill_cost_dollars": "0.000000",
+      "taker_fill_cost_dollars": "0.590000",
+      "created_time": "2026-11-25T20:00:55.472028Z",
+      "last_update_time": "2026-11-25T20:00:55.472028Z",
+      "fills": [
+        {
+          "alias": "Fill-2-1",
+          "aliasFieldsMatch": true,
+          "count_fp": "1.00",
+          "yes_price_dollars": "0.5900",
+          "fee_cost": "0.017000",
+          "is_taker": true,
+          "created_time": "2026-11-25T20:00:55.472028Z"
+        }
+      ]
+    },
+    {
+      "alias": "Order-3",
+      "trial": "seek partial fill then expire",
+      "planned_expiry_utc": "2026-11-25T20:07:23.000Z",
+      "ticker": "KXBTC15M-26NOV251515-15",
+      "status": "executed",
+      "initial_count_fp": "0.15",
+      "fill_count_fp": "0.15",
+      "remaining_count_fp": "0.00",
+      "yes_price_dollars": "0.5100",
+      "maker_fees_dollars": "0.000000",
+      "taker_fees_dollars": "0.000000",
+      "maker_fill_cost_dollars": "0.076500",
+      "taker_fill_cost_dollars": "0.000000",
+      "created_time": "2026-11-25T20:06:37.248265Z",
+      "last_update_time": "2026-11-25T20:07:12.586484Z",
+      "fills": [
+        {
+          "alias": "Fill-3-1",
+          "aliasFieldsMatch": true,
+          "count_fp": "0.15",
+          "yes_price_dollars": "0.5100",
+          "fee_cost": "0.000000",
+          "is_taker": false,
+          "created_time": "2026-11-25T20:07:12.586484Z"
+        }
+      ]
+    },
+    {
+      "alias": "Order-4",
+      "trial": "seek partial fill then cancel",
+      "planned_expiry_utc": "2026-11-25T20:09:40.000Z",
+      "ticker": "KXBTC15M-26NOV251515-15",
+      "status": "executed",
+      "initial_count_fp": "0.15",
+      "fill_count_fp": "0.15",
+      "remaining_count_fp": "0.00",
+      "yes_price_dollars": "0.5200",
+      "maker_fees_dollars": "0.000000",
+      "taker_fees_dollars": "0.000000",
+      "maker_fill_cost_dollars": "0.078000",
+      "taker_fill_cost_dollars": "0.000000",
+      "created_time": "2026-11-25T20:08:54.494655Z",
+      "last_update_time": "2026-11-25T20:08:54.715811Z",
+      "fills": [
+        {
+          "alias": "Fill-4-1",
+          "aliasFieldsMatch": true,
+          "count_fp": "0.15",
+          "yes_price_dollars": "0.5200",
+          "fee_cost": "0.000000",
+          "is_taker": false,
+          "created_time": "2026-11-25T20:08:54.715811Z"
+        }
+      ]
+    },
+    {
+      "alias": "Order-5",
+      "trial": "seek partial fill then cancel",
+      "planned_expiry_utc": "2026-11-25T20:11:48.000Z",
+      "ticker": "KXBTC15M-26NOV251515-15",
+      "status": "executed",
+      "initial_count_fp": "4.32",
+      "fill_count_fp": "4.32",
+      "remaining_count_fp": "0.00",
+      "yes_price_dollars": "0.7400",
+      "maker_fees_dollars": "0.000000",
+      "taker_fees_dollars": "0.000000",
+      "maker_fill_cost_dollars": "3.196800",
+      "taker_fill_cost_dollars": "0.000000",
+      "created_time": "2026-11-25T20:11:01.651659Z",
+      "last_update_time": "2026-11-25T20:11:03.173218Z",
+      "fills": [
+        {
+          "alias": "Fill-5-1",
+          "aliasFieldsMatch": true,
+          "count_fp": "4.32",
+          "yes_price_dollars": "0.7400",
+          "fee_cost": "0.000000",
+          "is_taker": false,
+          "created_time": "2026-11-25T20:11:03.173218Z"
+        }
+      ]
+    },
+    {
+      "alias": "Order-6",
+      "trial": "seek partial fill then expire",
+      "planned_expiry_utc": "2026-11-25T20:12:23.000Z",
+      "ticker": "KXBTC15M-26NOV251515-15",
+      "status": "executed",
+      "initial_count_fp": "0.28",
+      "fill_count_fp": "0.28",
+      "remaining_count_fp": "0.00",
+      "yes_price_dollars": "0.7800",
+      "maker_fees_dollars": "0.000000",
+      "taker_fees_dollars": "0.000000",
+      "maker_fill_cost_dollars": "0.218400",
+      "taker_fill_cost_dollars": "0.000000",
+      "created_time": "2026-11-25T20:12:07.27235Z",
+      "last_update_time": "2026-11-25T20:12:09.255177Z",
+      "fills": [
+        {
+          "alias": "Fill-6-1",
+          "aliasFieldsMatch": true,
+          "count_fp": "0.28",
+          "yes_price_dollars": "0.7800",
+          "fee_cost": "0.000000",
+          "is_taker": false,
+          "created_time": "2026-11-25T20:12:09.255177Z"
+        }
+      ]
+    }
+  ],
+  "settlements": [
+    {
+      "ticker": "KXBTC15M-26NOV251515-15",
+      "market_result": "yes",
+      "yes_count_fp": "5.90",
+      "yes_total_cost_dollars": "4.159700",
+      "fee_cost": "0.017000",
+      "revenue": 590,
+      "settled_time": "2026-11-25T20:15:04.188689Z"
+    }
+  ],
+  "positions": [],
+  "writeReceipts": [
+    {
+      "order": "Order-1",
+      "utc": "2026-11-25T20:00:29.760Z",
+      "operation": "create_response",
+      "http": 201,
+      "fill_count": "0.00",
+      "remaining_count": "0.01"
+    },
+    {
+      "order": "Order-1",
+      "utc": "2026-11-25T20:00:29.815Z",
+      "operation": "cancel",
+      "http": 200,
+      "reduced_by": "0.01"
+    },
+    {
+      "order": "Order-2",
+      "utc": "2026-11-25T20:00:56.864Z",
+      "operation": "create_response",
+      "http": 201,
+      "fill_count": "1.00",
+      "remaining_count": "0.00",
+      "average_fill_price": "0.5900",
+      "average_fee_paid": "0.0170"
+    },
+    {
+      "order": "Order-3",
+      "utc": "2026-11-25T20:06:38.648Z",
+      "operation": "create_response",
+      "http": 201,
+      "fill_count": "0.00",
+      "remaining_count": "0.15"
+    },
+    {
+      "order": "Order-4",
+      "utc": "2026-11-25T20:08:55.922Z",
+      "operation": "create_response",
+      "http": 201,
+      "fill_count": "0.00",
+      "remaining_count": "0.15"
+    },
+    {
+      "order": "Order-5",
+      "utc": "2026-11-25T20:11:03.055Z",
+      "operation": "create_response",
+      "http": 201,
+      "fill_count": "0.00",
+      "remaining_count": "4.32"
+    },
+    {
+      "order": "Order-6",
+      "utc": "2026-11-25T20:12:08.677Z",
+      "operation": "create_response",
+      "http": 201,
+      "fill_count": "0.00",
+      "remaining_count": "0.28"
+    }
+  ],
+  "cash": "11.7233",
+  "observed": "2026-11-25T20:15:22.047Z"
+}

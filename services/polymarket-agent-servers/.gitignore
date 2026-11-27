@@ -1,0 +1,129 @@
+# Environment files
+.env
+.env.*
+!.env.example
+!.env*.example
+
+# Dependency directories
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+.npm/
+.npmrc
+.yarn/
+yarn-error.log
+.yarnrc
+yarn.lock
+
+# Build artifacts
+dist/
+build/
+out/
+.lib/
+.esbuild/
+turbo/
+.turbo/
+.next/
+.cache/
+.svelte-kit/
+
+# Coverage & test artifacts
+coverage/
+.nyc_output/
+jest-html-reporters-*.html
+test-results/
+test-output/
+
+# Logs
+*.log
+logs/
+debug.log
+yarn-error.log
+lerna-debug.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editor & OS metadata
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# Docker
+docker-compose.override.yml
+docker-data/
+docker-debug.log
+.docker/
+*.pid
+
+# TypeScript
+*.tsbuildinfo
+
+# VSCode settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Miscellaneous
+*.tgz
+*.bak
+*.orig
+*.lock
+*.tmp
+*.temp
+*.cache
+.sass-cache/
+.cache-loader/
+*.pid
+
+# PM2 logs
+pids/
+logs/
+
+# Storybook build
+storybook-static/
+
+# Generated API docs
+doc/
+docs/
+
+# Firebase & local emulators
+.firebase/
+.firebaserc
+.firestore/
+.firebase-debug.log
+
+# Ignore local overrides/secrets
+local.env
+secrets.env
+.polymarket-auth/
+
+# OS, swap, temporary
+*.swp
+*.swo
+*.tmp
+*.temp
+*.bak
+
+# Optional: Ignore SQLite database files
+*.sqlite
+*.sqlite3
+
+# Optional: Ignore Prisma generated files
+prisma/migrations/
+prisma/dev.db
+
+# Ignore by JetBrains IDE
+*.iml
+.idea/
+
+# pnpm
+.pnpm-debug.log*
+# End of Selection
+
+.archive.env 
+**/personal_archives/** 

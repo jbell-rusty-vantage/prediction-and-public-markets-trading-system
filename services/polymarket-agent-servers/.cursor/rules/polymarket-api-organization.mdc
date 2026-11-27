@@ -1,0 +1,46 @@
+---
+alwaysApply: false
+---
+
+# Polymarket API Organization
+
+This repo exposes Polymarket primitive API capabilities through an MCP server. Keep it strategy-neutral: no forecasting, trading strategy, research workflows, dashboards, persistence, or autonomous execution logic.
+
+## Package Boundaries
+
+- `packages/polymarket-schemas`: Zod input/output schemas and inferred TypeScript types.
+- `packages/polymarket-client`: Polymarket API client primitives, transport helpers, rate limiting, normalization, and doctor checks.
+- `apps/polymarket-mcp`: MCP server, transport bootstrap, tool registration, and MCP response wrapping.
+- `packages/polymarket-config`: environment/config parsing only.
+- `tools/polymarket-doctor`: CLI wrapper around client doctor checks.
+
+## Current Client Layout
+
+- `src/core/*`: shared HTTP, URL, JSON, error, and rate-limit helpers.
+- `src/normalizers/*`: response normalization grouped by surface.
+- `src/surfaces/gamma/*`: Gamma discovery primitives such as events, markets, and search.
+- `src/surfaces/clob/*`: CLOB primitives, split by public market data and market lookup.
+- `src/doctor/*`: composed health checks over primitive client functions.
+- `src/index.ts`: barrel exports only. Do not put implementation logic here.
+
+## Current MCP Layout
+
+- `src/index.ts`: tiny process entrypoint only.
+- `src/server/http.ts`: Express/Streamable HTTP startup and `/mcp` transport handling.
+- `src/server/mcp-server.ts`: creates `McpServer` and calls tool registration.
+- `src/tools/response.ts`: MCP text envelope and normalized error wrapping.
+- `src/tools/register.ts`: central registration for active tool groups.
+- `src/tools/gamma/*` and `src/tools/clob/*`: MCP tools grouped the same way as client surfaces.
+
+## Adding A New API Surface
+
+1. Add or extend schemas in `polymarket-schemas` with explicit Zod inputs and typed outputs.
+2. Add the primitive client function under the matching `polymarket-client/src/surfaces/<surface>/` folder.
+3. Use shared `core` helpers for transport, retries, rate limiting, and errors. Do not create generic arbitrary HTTP passthroughs.
+4. Normalize responses before returning from client functions; place reusable normalization in `normalizers`.
+5. Export the new client function from `packages/polymarket-client/src/index.ts`.
+6. Add MCP registration under the matching `apps/polymarket-mcp/src/tools/<surface>/` folder and wire it in `tools/register.ts`.
+7. Add doctor coverage only when the endpoint is safe, lightweight, and deterministic enough for live validation.
+8. Run relevant `pnpm --filter ... typecheck` and `build` commands after wiring imports/exports.
+
+Execution or funds-movement tools must stay absent or disabled unless the user explicitly assigns that phase and approval gates are designed first.

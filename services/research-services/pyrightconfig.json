@@ -1,0 +1,8 @@
+{
+  "include": ["."],
+  "exclude": [".venv"],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "standard",
+  "reportMissingImports": "error",
+  "reportUnusedImport": "information"
+}

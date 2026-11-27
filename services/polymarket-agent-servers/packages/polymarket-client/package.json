@@ -1,0 +1,32 @@
+{
+  "name": "polymarket-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev:user": "tsx src/polymarket-realtime/test-user.ts",
+    "dev:market": "tsx src/polymarket-realtime/test-market.ts",
+    "dev:rtds": "tsx src/polymarket-realtime/test-rtds.ts",
+    "dev:sports": "tsx src/polymarket-realtime/test-sports.ts"
+  },
+  "dependencies": {
+    "@polymarket/clob-client-v2": "^1.0.3",
+    "@polymarket/clob-client-v2-canary": "npm:@polymarket/clob-client-v2@1.0.3-canary.0",
+    "polymarket-config": "workspace:*",
+    "polymarket-schemas": "workspace:*",
+    "viem": "^2.40.3",
+    "ws": "^8.20.0",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.1",
+    "dotenv": "^17.2.3",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

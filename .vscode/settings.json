@@ -1,0 +1,5 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/research-services/.venv/Scripts/python.exe",
+  "python.languageServer": "None",
+  "python.analysis.typeCheckingMode": "standard"
+}

@@ -1,0 +1,398 @@
+﻿Polymarket Agentic Trading System Blueprint
+High-level architecture, strategy workflow map, and implementation roadmap
+Purpose: This report is designed to be carried into fresh agentic chats as context for designing and implementing an institutional-grade Polymarket trading and research system. It is intentionally not a complete specification; it defines the major units of work, architectural trajectories, service boundaries, data requirements, and strategy workflow shapes.
+1. Executive Overview
+The system should be designed around a few durable principles: strategies are workflow types, strategy agents coordinate those workflows, Polymarket API access is consolidated behind a tool server, trading decisions are auditable, and every automated trade must be grounded in market state, evidence state, rule interpretation, probability estimates, and risk constraints.
+* Trading client: dashboard, strategy launch controls, manual approvals, trigger configuration, position review, and observability surfaces.
+* Polymarket API MCP server: unified tool surface over CLOB v2, Gamma/data APIs, market discovery, order book access, order execution, reconciliation, and account state.
+* Strategy MCP server: higher-level tools such as run_directional_research(), scan_parity_arbitrage(), launch_market_maker(), and monitor_time_decay_position().
+* Trading and strategy system: durable workflows, agent orchestration, market/event entity model, research pipelines, risk engine, execution engine, and post-trade reconciliation.
+* Data and observability layer: event-sourced storage, structured market graph, prompt/output audit trail, order/fill state, PnL attribution, and operational monitoring.
+2. Target Architecture
+The core architecture should separate user-facing control, tool access, strategy logic, execution, durable orchestration, and data storage. This avoids tightly coupling LLM workflows to live trading infrastructure.
+Layer
+	Responsibility
+	Likely tech
+	Trading client
+	Dashboard, strategy configuration, triggers, approvals, run state, position/PnL views.
+	Next.js, TypeScript, Tailwind, shadcn/ui, WebSocket/SSE
+	Application backend
+	Auth, API aggregation, dashboard state, user configuration, strategy run CRUD.
+	FastAPI/Python or Fastify/TypeScript
+	Polymarket MCP server
+	Tool access to Polymarket API surfaces: market discovery, CLOB v2 books, orders, positions, trades, heartbeats.
+	TypeScript MCP server strongly preferred for SDK compatibility
+	Strategy MCP server
+	Higher-order tools wrapping full strategy primitives and reusable scanners.
+	Python or TypeScript; expose stable JSON schemas
+	Durable workflow engine
+	Long-running strategy workflows, retries, schedules, idempotency, checkpoints, and human approvals.
+	Temporal.io
+	Agent/research layer
+	LLM research workflows, evidence gathering, rule analysis, probability estimation, structured outputs.
+	OpenAI Responses API, LangGraph/LangChain optional
+	Execution engine
+	Order construction, risk-gated submission, cancel/replace, fill tracking, position reconciliation.
+	TypeScript if using clob-client-v2; Python acceptable if SDK maturity supports it
+	Data layer
+	Market graph, runs, events, evidence, positions, orders, fills, prompts, outputs, metrics.
+	Postgres first; add Redis, object storage, and optionally Neo4j later
+	Observability
+	Workflow status, strategy performance, freshness, latency, fill state, PnL, exceptions.
+	OpenTelemetry, Prometheus/Grafana, Sentry, structured logs
+	
+
+High-level control flow
+
+User configures strategy in client
+ -> backend creates StrategyRun
+ -> Temporal workflow starts
+ -> workflow calls Strategy MCP tools
+ -> Strategy MCP calls Polymarket MCP + research agents + risk engine
+ -> execution engine submits orders through Polymarket MCP
+ -> reconciliation writes fills/positions/events to database
+ -> client displays status, decisions, alerts, and required approvals
+3. Major Units of Work
+Unit of work
+	What to build
+	Key outputs
+	Trading client
+	Strategy configuration forms, trigger builder, run dashboard, approval queue, position/PnL views, log explorer.
+	Human-operable control plane
+	Polymarket MCP server
+	Typed tools for market discovery, CLOB v2 market info, order books, prices, order placement, cancels, user trades, positions, heartbeats.
+	Safe, reusable API gateway for agents
+	Strategy MCP server
+	Strategy-level tools that compose lower-level API calls into arbitrage scans, directional research runs, market-making sessions, and time-decay monitors.
+	Reusable strategy primitives
+	Workflow orchestration
+	Temporal workers for each strategy workflow, retry policies, schedules, timers, cancellation, child workflows, and signal handlers.
+	Durable strategy execution
+	Market/event schema
+	Canonical entities for events, markets, outcomes, rules, resolution sources, order books, positions, and strategy runs.
+	Foundation for research and trading memory
+	Research agent framework
+	Evidence ingestion, rule parsing, claim extraction, probability forecasting, calibration, and structured outputs.
+	Auditable probability estimates
+	Risk and budget engine
+	Exposure limits, edge thresholds, max notional, category caps, stop-losses, freshness checks, ambiguity gates, approval policies.
+	Trade/no-trade decisions
+	Execution and reconciliation
+	CLOB order creation, post-only/FOK/FAK logic, cancel/replace, fill monitoring, idempotency, and position reconciliation.
+	Reliable market interaction
+	Observability and audit
+	Metrics, traces, event logs, prompt logs, evidence snapshots, decision records, order state, PnL attribution.
+	Debuggable and compliant operation
+	
+
+4. Polymarket API MCP Server
+The Polymarket MCP server should be the lowest-level tool gateway. It should not decide strategy; it should expose safe, typed primitives that strategy agents can compose. Keep all private keys, API keys, and order-signing logic server-side.
+Tool group
+	Representative tools
+	Market discovery
+	search_events, get_event, get_markets_for_event, get_clob_market_info, get_market_rules
+	Order book / prices
+	get_order_book, get_batch_books, get_best_bid_ask, get_spread, get_prices_history
+	Execution
+	create_order, post_order, cancel_order, cancel_market_orders, cancel_all, replace_quotes
+	Account / user state
+	get_open_orders, get_trades, get_positions, get_balance, send_heartbeat
+	WebSocket services
+	subscribe_market_channel, subscribe_user_channel, publish_book_delta, publish_user_trade_event
+	Inventory operations
+	split_positions, merge_positions, redeem_positions, unwrap/wrap collateral if supported
+	Operational safety
+	check_geoblock, get_server_time, rate_limit_status, health_check
+	
+
+* Use strict schemas for every tool input and output. Agents should never pass loosely shaped order objects into execution.
+* Make every order-submission call idempotent with a client_order_id or strategy_intent_id stored before submission.
+* Separate read-only tools from write/execution tools. Execution tools should require risk approval tokens or workflow authorization.
+* Prefer CLOB v2 SDK-compatible TypeScript for the execution adapter unless the Python v2 SDK is proven equally complete for the required order flow.
+5. Strategy MCP Server
+The strategy MCP server should expose higher-level, inspectable strategy tools. This lets agents call strategy primitives without knowing the entire implementation of CLOB execution, research workflows, or risk logic.
+Strategy tool
+	Purpose
+	Typical output
+	run_directional_research
+	Research one market or event group, estimate internal probabilities, compare to market prices.
+	probability estimate, edge, trade recommendation
+	monitor_directional_position
+	Recompute probabilities on an interval and suggest hold/exit/resize.
+	position update recommendation
+	scan_parity_arbitrage
+	Detect YES+NO parity violations inside a binary market.
+	arb candidates with executable edge
+	scan_cross_market_arbitrage
+	Detect mutually exclusive / collectively exhaustive basket mispricings.
+	basket trades or relationship warnings
+	launch_market_maker
+	Start a bounded quoting session with reward awareness and inventory controls.
+	active quote session
+	monitor_market_maker
+	Handle fills, skew quotes, detect toxicity, cancel stale quotes.
+	quote actions and risk state
+	run_time_decay_scan
+	Find near-expiry markets where process feasibility is lower than market-implied probability.
+	short/long candidates
+	analyze_resolution_ambiguity
+	Parse rules and clarifications for edge-case opportunities or trade blockers.
+	ambiguity score, manual review flag
+	
+
+6. Strategy Workflow Templates
+6.1 Event-driven directional trading
+This is likely the first implementable strategy. It uses LLM-enabled research workflows to estimate probabilities and compare them to market-implied prices.
+1. Select market or event group based on liquidity, spread, deadline, category, catalyst, and user configuration.
+2. Fetch market rules, outcome tokens, order book, prices, volume, resolution date, and related markets.
+3. Run rule-analysis agent to extract resolution criteria, official source, deadline, edge cases, and ambiguity flags.
+4. Run evidence workflow: gather fresh source material, extract claims, deduplicate, timestamp, and score source reliability.
+5. Run forecasting workflow: produce internal probability distribution for binary or multi-outcome event.
+6. Calibrate probability using historical category/horizon performance and confidence penalties.
+7. Compare internal probability to executable market prices after spread, fees, slippage, and liquidity constraints.
+8. Generate trade suggestion: buy YES, buy NO, sell YES, sell NO, basket trade, no trade, or manual review.
+9. Risk engine validates budget, exposure, category limits, drawdown, ambiguity, freshness, and maximum capital lockup.
+10. Execution service places CLOB v2 order using FAK/FOK/GTC depending on urgency and strategy mode.
+11. Monitoring workflow reruns probability updates on schedule or trigger until exit, expiry, or resolution.
+Directional decision primitive
+
+if calibrated_probability_yes > executable_yes_price + edge_threshold:
+   propose_buy_yes()
+elif calibrated_probability_yes < executable_yes_price - edge_threshold:
+   propose_buy_no_or_sell_yes()
+else:
+   no_trade()
+6.2 Market making + reward farming
+12. Scan incentivized markets with sufficient spread, depth, and volume.
+13. Check volatility, breaking-news risk, order book stability, and existing inventory.
+14. Compute fair value, target spread, quote size, reward-adjusted expected value, and inventory skew.
+15. Place post-only GTC/GTD quotes on YES and/or NO tokens.
+16. Track fills from user stream; update inventory and quote skew.
+17. Cancel or widen quotes when volatility, news risk, adverse selection, or inventory exceeds limits.
+18. Attribute PnL into spread capture, inventory mark-to-market, rebates/rewards, and losses from toxic flow.
+6.3 Intra-market parity arbitrage
+19. Fetch executable YES and NO bids/asks for a binary market.
+20. If YES ask + NO ask < 1 - threshold, buy both sides as an underpriced bundle.
+21. If YES bid + NO bid > 1 + threshold, sell both sides as an overpriced bundle.
+22. Use FOK/FAK and strict residual hedging logic to reduce legging risk.
+23. Reconcile fills immediately and unwind any unpaired leg.
+6.4 Negative-risk / cross-market arbitrage
+24. Build event group and outcome graph: candidates, mutually exclusive outcomes, collective exhaustiveness, and related markets.
+25. Use rule parser and relationship classifier to verify hard logical relationships before treating a basket as arbitrage.
+26. Fetch bids/asks for all outcome YES tokens.
+27. If sum of YES asks < 1 - threshold, buy full outcome basket.
+28. If sum of YES bids > 1 + threshold, sell full outcome basket.
+29. If relationship is correlated-only, route to relative-value workflow instead of hard arbitrage.
+30. Continuously monitor partial fills, edge decay, rule risk, and missing outcome risk.
+6.5 Time-decay / pre-resolution trading
+31. Scan markets near resolution with non-trivial YES/NO prices and sufficient liquidity.
+32. Parse rules to identify exact fulfillment requirements and deadline.
+33. Model process feasibility: required steps, official calendars, scheduling constraints, minimum completion time, and remaining hours.
+34. If process-implied probability is materially below market probability, propose sell YES / buy NO.
+35. Monitor for schedule changes, emergency procedures, official announcements, and late-breaking evidence.
+36. Exit early when most expected profit is captured and remaining tail risk exceeds remaining edge.
+7. Data Model and Storage Trajectory
+Start with Postgres as the system of record. Add Redis for live state and queues. Add object storage for raw evidence, transcripts, HTML/PDF snapshots, and large prompt artifacts. Consider Neo4j only after the event relationship graph becomes too complex to model comfortably in relational tables.
+Store
+	Use
+	Why
+	Postgres
+	Primary relational store for markets, outcomes, runs, orders, fills, positions, evidence metadata, forecasts, decisions, risk checks.
+	Strong consistency, joins, migrations, auditability, SQL analytics. Best first database.
+	TimescaleDB extension
+	Order book snapshots, price history, metrics, strategy telemetry.
+	Time-series optimization while staying in Postgres.
+	Redis
+	Hot cache, locks, idempotency keys, rate-limit counters, temporary run state, pub/sub.
+	Fast ephemeral coordination.
+	Object storage
+	Raw evidence documents, web snapshots, PDF/HTML captures, large LLM inputs/outputs.
+	Cheap immutable storage with content hashes.
+	Neo4j optional
+	Complex event dependency graph and logical market relationships.
+	Useful later for graph traversal; not necessary on day one.
+	Vector store optional
+	Evidence retrieval, rule retrieval, resolved market memory.
+	Useful for research agents; can begin with Postgres pgvector.
+	
+
+Core entity
+	Fields to capture
+	Event
+	event_id, slug, title, category, tags, start/end/resolution dates, active/closed flags
+	Market
+	condition_id, event_id, question, rule_text_hash, resolution_source, deadline, status, fee/tick/min-order config
+	OutcomeToken
+	token_id, condition_id, outcome_label, yes/no flag, neg_risk flag
+	RuleVersion
+	market_id, raw_text, parsed_schema, source_url, content_hash, observed_at
+	OrderBookSnapshot
+	token_id, bids, asks, best_bid, best_ask, spread, observed_at
+	StrategyRun
+	run_id, strategy_type, config, state, created_by, started_at, stopped_at, budget, status
+	WorkflowStep
+	run_id, step_name, attempt, input_hash, output_hash, status, latency, error
+	EvidenceItem
+	source_type, url/source_id, claim, timestamp, reliability, content_hash, retrieved_at
+	Forecast
+	market_id, run_id, probability_distribution, confidence, calibration_version, rationale_hash
+	Decision
+	run_id, market_state_id, forecast_id, action, edge, risk_result, approval_required
+	OrderIntent
+	intent_id, run_id, action, token_id, side, price, size, order_type, idempotency_key
+	Order/Fills
+	order_id, intent_id, status, submitted_at, filled_size, avg_price, trade_ids, tx_hashes
+	Position
+	market_id, token_id, size, avg_entry, mark_price, unrealized_pnl, realized_pnl
+	RiskCheck
+	run_id, exposure, liquidity, freshness, ambiguity, loss_limit, result, reason
+	AuditLog
+	actor, tool, input_ref, output_ref, timestamp, decision linkage
+	
+
+8. Schema Design Principles
+* Every agent output should be structured and versioned. Do not let prose become the only representation of a decision.
+* Every market rule should be versioned by content hash. A later clarification must not contaminate historical backtests.
+* Every trade should be traceable from evidence -> forecast -> decision -> risk check -> order intent -> order -> fill -> PnL.
+* Every workflow step should be idempotent. Re-running a step should not duplicate orders or mutate state unpredictably.
+* Separate model confidence from calibrated probability. Store both.
+* Store raw inputs and normalized outputs. Raw evidence is essential for audit and debugging.
+Example DirectionalForecast schema
+
+{
+ "market_id": "...",
+ "run_id": "...",
+ "as_of": "2026-05-01T12:00:00Z",
+ "outcomes": [
+   {"label": "YES", "probability": 0.62},
+   {"label": "NO", "probability": 0.38}
+ ],
+ "confidence": 0.71,
+ "freshness_score": 0.88,
+ "ambiguity_score": 0.12,
+ "evidence_refs": ["evidence_123", "evidence_456"],
+ "rule_risks": ["deadline timezone unclear"],
+ "calibration_version": "calib-politics-v0.1",
+ "recommended_action": "BUY_YES",
+ "requires_human_review": false
+}
+9. Durable Workflow and Idempotency Requirements
+* Use Temporal for long-running strategy runs, recurring monitoring, child workflows, timers, retries, cancellation signals, and human approval waits.
+* Use deterministic workflow code for orchestration and activities for API calls, LLM calls, database writes, and order submission.
+* Attach idempotency keys to strategy run creation, evidence retrieval, forecast creation, order intents, and order submissions.
+* Use run leases and distributed locks for strategies that should have only one active instance per market or event group.
+* Execution activities should be at-most-once at the business level even if retried by infrastructure.
+* Every strategy should have stop conditions: time box, max loss, max exposure, stale data, manual stop, resolution reached, or geoblock/API health failure.
+10. Observability, Risk, and Operations
+Area
+	Metrics / alerts
+	Data freshness
+	last book update, last evidence retrieval, source lag, stale market metadata
+	Workflow health
+	active runs, stuck runs, retry counts, failed activities, approval wait time
+	LLM quality
+	schema failures, hallucination flags, unsupported claims, confidence drift, calibration error
+	Execution
+	order submit latency, cancel latency, fill rate, partial fill residuals, rejected orders, rate limits
+	Risk
+	market exposure, category exposure, daily loss, drawdown, concentration, unresolved ambiguity
+	PnL attribution
+	directional alpha, spread capture, rewards/rebates, slippage, fees, adverse selection
+	Operational safety
+	heartbeat failures, websocket disconnects, geoblock status, restart windows, API errors
+	
+
+* Build a kill-switch panel before autonomous execution. It should cancel all open orders and stop active workflows.
+* Add strategy canaries: small capital, limited markets, manual approval required, then progressively increase autonomy.
+* Require human approval for high notional, high ambiguity, low confidence, stale evidence, or novel strategy conditions.
+* Maintain a replayable event log for backtesting and post-mortems.
+11. Recommended Tech Stack
+Surface
+	Recommendation
+	Rationale
+	Frontend
+	Next.js + TypeScript + Tailwind/shadcn
+	Fast dashboard development, typed forms, real-time strategy state.
+	Backend API
+	FastAPI if Python-heavy; Fastify/NestJS if TypeScript-heavy
+	Choose based on team preference; execution adapter likely TypeScript.
+	Polymarket execution adapter
+	TypeScript + @polymarket/clob-client-v2
+	Closest alignment with CLOB v2 SDK and order-signing examples.
+	Agent/research workflows
+	Python + OpenAI Responses API + LangGraph/LangChain optional
+	Python ecosystem is stronger for research, data, evals, and modeling.
+	Durable workflows
+	Temporal.io
+	Best fit for long-running, retryable, stateful, auditable workflows.
+	Primary database
+	Postgres + SQLAlchemy/Drizzle/Prisma depending on backend
+	System of record and relational auditability.
+	Time-series
+	TimescaleDB extension
+	Order book and telemetry storage without adding another DB early.
+	Cache/locks
+	Redis
+	Idempotency, leases, hot state, rate-limit counters.
+	Object/evidence store
+	S3-compatible storage
+	Immutable raw evidence snapshots and large artifacts.
+	Graph DB
+	Neo4j later
+	Only after cross-market relationship complexity justifies it.
+	Observability
+	OpenTelemetry + Prometheus/Grafana + Sentry
+	Metrics, traces, logs, errors, alerting.
+	
+
+12. Phased Roadmap
+Phase
+	Build focus
+	Exit criteria
+	0. Research sandbox
+	Read-only Polymarket MCP, market discovery, books, rule capture, manual notebooks.
+	Can inspect markets and store normalized market entities.
+	1. Directional MVP
+	Event-driven directional workflow, LLM research agent, forecast schema, manual trade suggestions only.
+	Can produce auditable trade recommendations without execution.
+	2. Paper trading
+	Simulated execution, position tracking, recurring monitoring, PnL attribution.
+	Can evaluate strategy without capital risk.
+	3. Controlled execution
+	CLOB v2 execution, risk engine, idempotent order intents, manual approvals.
+	Small trades can be placed safely and reconciled.
+	4. Structural strategies
+	Parity arbitrage, cross-market scanner, time-decay strategy, strict execution safeguards.
+	Can run bounded structural strategies with robust post-trade logs.
+	5. Market making pilot
+	Reward-aware quoting, inventory controls, cancellation logic, toxicity detection.
+	Can quote with small capital and kill-switch safety.
+	6. Institutionalization
+	Calibration service, richer backtesting, strategy ranking, capital allocation, robust observability.
+	Can scale strategy autonomy and capital with measurable risk controls.
+	
+
+13. Copy/Paste Context for Fresh Agentic Chats
+Use the following as a seed prompt for future build-focused agent sessions:
+We are building an institutional-grade Polymarket research and trading system.
+
+Architecture goals:
+- Trading client dashboard for strategy configuration, triggers, approvals, monitoring, and PnL.
+- Polymarket API MCP server exposing CLOB v2, market discovery, order book, execution, reconciliation, and account-state tools.
+- Strategy MCP server exposing higher-level strategy tools for directional trading, parity arbitrage, cross-market arbitrage, market making, and time-decay workflows.
+- Durable workflow system using Temporal.io for long-running, retryable, idempotent, scheduled, and human-in-the-loop strategy runs.
+- LLM research agents for rule parsing, evidence extraction, probability estimation, ambiguity detection, and structured forecast outputs.
+- Risk engine for budget, exposure, freshness, ambiguity, liquidity, and approval gating.
+- Postgres-first data model with Redis, object storage, TimescaleDB, optional pgvector, and optional Neo4j later.
+
+Prioritize the first MVP around event-driven directional trading with manual approval and no autonomous execution until paper trading and audit/reconciliation are reliable.
+14. Open Questions for Follow-up Agents
+* What exact CLOB v2 SDK methods and signatures should be wrapped in the Polymarket MCP server?
+* What is the minimum event/market/outcome schema that supports directional trading and later structural arbitrage?
+* What strategy run lifecycle should Temporal encode for directional trading?
+* What probability forecast schema should be used for binary and multi-outcome events?
+* What risk constraints are required before any order can be submitted?
+* What evidence sources should be supported first for the initial market categories?
+* How should paper trading simulate fills, slippage, partial fills, and timing?
+* What observability dashboards are required before live capital deployment?
+Polymarket Agentic Trading System Blueprint - High-level planning document

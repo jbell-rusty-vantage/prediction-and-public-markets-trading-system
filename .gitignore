@@ -1,0 +1,39 @@
+# Secrets / env
+.env
+.env.*
+!.env.example
+!.env*.example
+.archive.env
+*.pem
+*.key
+.polymarket-auth/
+
+# Private data
+.private-evidence/
+**/private/
+**/personal_archives/
+.codex/
+.agents/
+
+# Dependencies / build
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+build/
+.turbo/
+.next/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+coverage/
+
+# Logs / OS / editor
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+supabase/.temp/
+SESSION-CONTEXT.md

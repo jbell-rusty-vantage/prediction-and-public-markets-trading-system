@@ -1,0 +1,35 @@
+{
+  "name": "polymarket-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "buy:no": "tsx scripts/buy-no-shares.ts",
+    "buy:no:dw": "tsx scripts/buy-no-shares-deposit-wallet.ts",
+    "derive-credentials": "tsx scripts/derive-api-credentials.ts",
+    "new-wallet": "tsx scripts/new-wallet-auth.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@polymarket/builder-relayer-client": "0.0.9",
+    "@polymarket/builder-signing-sdk": "0.0.8",
+    "@polymarket/clob-client-v2": "^1.0.3",
+    "@polymarket/clob-client-v2-canary": "npm:@polymarket/clob-client-v2@1.0.3-canary.0",
+    "axios": "^1.7.7",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "polymarket-client": "workspace:*",
+    "polymarket-config": "workspace:*",
+    "polymarket-schemas": "workspace:*",
+    "viem": "^2.40.3",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

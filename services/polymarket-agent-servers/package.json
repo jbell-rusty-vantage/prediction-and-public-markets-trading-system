@@ -1,0 +1,25 @@
+{
+  "name": "@polymarket-agent-servers/root",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "dev:mcp": "pnpm --filter polymarket-mcp dev",
+    "polymarket:auth": "pnpm --filter polymarket-auth-setup dev",
+    "polymarket:doctor": "pnpm --filter polymarket-doctor dev",
+    "polymarket:realtime:user": "pnpm --filter polymarket-client dev:user",
+    "polymarket:realtime:market": "pnpm --filter polymarket-client dev:market",
+    "polymarket:realtime:rtds": "pnpm --filter polymarket-client dev:rtds",
+    "polymarket:realtime:sports": "pnpm --filter polymarket-client dev:sports"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.5"
+  }
+}

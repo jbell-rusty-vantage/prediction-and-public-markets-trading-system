@@ -1,0 +1,11 @@
+{
+  "include": ["services/research-services"],
+  "exclude": [
+    "**/.venv",
+    "**/__pycache__",
+    "**/node_modules",
+    "services/polymarket-agent-servers"
+  ],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "standard"
+}

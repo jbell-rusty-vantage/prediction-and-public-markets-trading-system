@@ -1,0 +1,10 @@
+{
+  "plugins": {
+    "temporal": {
+      "enabled": true
+    },
+    "supabase": {
+      "enabled": true
+    }
+  }
+}

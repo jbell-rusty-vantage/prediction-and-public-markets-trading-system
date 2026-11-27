@@ -1,0 +1,13 @@
+---
+description: Git workflow for Polymarket MCP server work
+alwaysApply: true
+---
+
+# Git Workflow
+
+- Treat `main` as the pushed baseline for the current working MCP server.
+- Before edits, run `git status --short --branch` and note whether the tree is clean.
+- Create a feature branch for major features, refactors, broad docs rewrites, dependency changes, or risky multi-file work.
+- Small, obvious fixes may be done on `main` when the tree is clean and the user has not requested a branch.
+- Never overwrite or revert user changes unless the user explicitly asks.
+- Commit or push only when the user explicitly asks.

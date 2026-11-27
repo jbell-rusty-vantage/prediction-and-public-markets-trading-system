@@ -1,0 +1,19 @@
+{
+  "name": "polymarket-auth-setup",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@polymarket/clob-client-v2": "^1.0.3",
+    "polymarket-config": "workspace:*",
+    "viem": "^2.40.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
