@@ -11,6 +11,7 @@
     "dev:mcp": "pnpm --filter polymarket-mcp dev",
     "polymarket:auth": "pnpm --filter polymarket-auth-setup dev",
     "polymarket:doctor": "pnpm --filter polymarket-doctor dev",
+    "polymarket:auth-read": "pnpm --filter polymarket-doctor auth-read",
     "polymarket:realtime:user": "pnpm --filter polymarket-client dev:user",
     "polymarket:realtime:market": "pnpm --filter polymarket-client dev:market",
     "polymarket:realtime:rtds": "pnpm --filter polymarket-client dev:rtds",
